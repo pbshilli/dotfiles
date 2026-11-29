@@ -6,7 +6,7 @@ colorscheme apprentice
 " File autocommands
 filetype plugin on 
 
-" Enable mouse support
+" Enable mouse support in command mode
 set mouse=a
 
 " Make the current line and relative numbers visible
@@ -14,9 +14,6 @@ set number relativenumber
 "
 " When scrolling, always show 5 lines of context
 set scrolloff=5
-
-" Show all possible matches while using tab completion
-set wildmode=list:full
 
 " Disable word line wrapping
 set nowrap
@@ -49,9 +46,6 @@ noremap <PageDown> <NOP>
 noremap <Home>     <NOP>
 noremap <End>      <NOP>
 
-" Make Y work like C and D
-nnoremap Y y$
-
 " Use <leader>bd to delete a buffer without closing the
 " window
 nnoremap <silent> <leader>bd :bp\|bd #<CR>
@@ -64,13 +58,29 @@ nnoremap <silent> <C-P> :update<CR>:cp<CR>zv
 nnoremap <leader>w :update<CR>
 vnoremap <leader>w <C-C>:update<CR>
 
-" Set whitespace characters
+" Use <leader>p for fuzzy file search
+nnoremap <leader>p :FZF<CR>
+
+" Adjust whitespace characters
 set listchars=tab:»·,trail:·,eol:$
 
+" Neovide settings
+" Disable cursor animations
+let g:neovide_cursor_animation_length = 0
+" Disable animations for windowing changes
+let g:neovide_position_animation_length = 0
+" Disable scroll animations
+let g:neovide_scroll_animation_length = 0
+" Disable animation on big jumps, e.g. when using gg or gf
+let g:neovide_scroll_animation_far_lines = 0
+
+" Set a reasonable default for Windows GUIs
+if has("win32")
+    set guifont=Consolas:h11
+endif
+
 " grep
-" NOTE: Don't use --vimgrep due to the following issue:
-"       https://github.com/ggreer/the_silver_searcher/issues/1022
-set grepprg=ag\ --nogroup\ --column
+set grepprg=rg\ --vimgrep
 
 " Ignore CRLFs
 if has("win32")
@@ -82,28 +92,12 @@ endif
 set grepformat+=%f:%l:%c:%m
 
 let g:prj_path = ''
-nnoremap <leader>f :sil :gr! "\b<C-R>=expand("<cword>")<CR>\b" <C-R>=g:prj_path<CR> \| copen<C-B><C-Right><C-Right><C-Right><Left><Left><Left>
+nnoremap <leader>f :sil :gr! "\b<C-R>=expand("<cword>")<CR>\b" --sort=none <C-R>=g:prj_path<CR> \| copen<C-B><C-Right><C-Right><C-Right><Left><Left><Left>
 
 " By default, disable gutentags and remove all project root detection since it
 " doesn't play nicely with submodules
 let g:gutentags_enabled = 0
 let g:gutentags_add_default_project_roots = 0
-let g:gutentags_add_ctrlp_root_markers = 0
-if has("win32")
-    let g:gutentags_ctags_executable = '~/prj/ctags/ctags'
-else
-    let g:gutentags_ctags_executable = '~/git/ctags/ctags'
-endif
-
-" Ctrl-P
-let g:ctrlp_map = '<leader>p'
-
-" Set Ctrl-P to always use the working directory
-let g:ctrlp_working_path_mode = '0'
-
-" Don't limit Ctrl-P files
-let g:ctrlp_max_files = 0
-
 lua << EOF
     local is_windows = vim.loop.os_uname().version:match 'Windows'
 

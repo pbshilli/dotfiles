@@ -23,7 +23,6 @@ if (Test-Path "$GitPath\$DotfilesLocalName") {
 # Clean up the Python language server
 py -3 -m pip uninstall python-language-server -y
 
-& $PSScriptRoot\ag-uninstall.ps1 -PrjPath $PrjPath
 & $PSScriptRoot\neovim-uninstall.ps1 -PrjPath $PrjPath
 
 # Disconnect the Git dotfiles profile from the local profile

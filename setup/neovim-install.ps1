@@ -1,13 +1,16 @@
 param(
     [String]$PrjPath="$env:USERPROFILE\prj",
     [String]$DotfilesLocalName='pbshilli-dotfiles',
-    [String]$NeovimVersion='0.9.0'
+    [String]$NeovimVersion='0.12.6'
 )
 
 $AppPath = "$PrjPath\Neovim"
 $AppBinPath = "$AppPath\bin"
 
 $InitVimPath = "$env:LOCALAPPDATA\nvim\init.vim"
+
+# If anything goes wrong, don't continue
+$ErrorActionPreference = "Stop"
 
 # Remove old Neovim install
 Remove-Item -Path $AppPath -Recurse -Force -ErrorAction SilentlyContinue
@@ -31,30 +34,74 @@ if ($GitProfileInLocal -eq $null) {
     Add-Content -Path $InitVimPath -Value "source ~/git/$DotfilesLocalName/vim/init_nvim.vim" -Encoding ascii
 }
 
-# Download/install Neovim packages
+# Download/install or update Neovim packages
 # NOTE: pbshilli-dotfiles/start will autoload on Neovim start
 #       pbshilli-dotfiles/opt will only load with :packadd
 New-Item -Path "$env:LOCALAPPDATA\nvim-data\site\pack\pbshilli-dotfiles\start" -ItemType Directory -Force
 Push-Location -Path "$env:LOCALAPPDATA\nvim-data\site\pack\pbshilli-dotfiles\start"
 
 # Fuzzy file search
-git clone https://github.com/kien/ctrlp.vim.git
+if (-not (Test-Path -Path fzf)) {
+    git clone https://github.com/junegunn/fzf.git
+} else {
+    Push-Location -Path fzf
+    git pull -p
+    Pop-Location
+}
 
 # Color scheme
-git clone https://github.com/romainl/Apprentice.git
+if (-not (Test-Path -Path Apprentice)) {
+    git clone https://github.com/romainl/Apprentice.git
+}
+# Apprentice generates errors at current master as of 2026-11-28,
+# so pull it back a bit
+Push-Location -Path Apprentice
+git fetch -p
+git reset --hard cb051ec95d12fa34169bb384142b8e50e328cd97
+Pop-Location
 
 # File explorer
-git clone https://github.com/tpope/vim-vinegar.git
-git clone https://github.com/tpope/vim-dispatch.git
+if (-not (Test-Path -Path vim-vinegar)) {
+    git clone https://github.com/tpope/vim-vinegar.git
+} else {
+    Push-Location -Path vim-vinegar
+    git pull -p
+    Pop-Location
+}
+if (-not (Test-Path -Path vim-dispatch)) {
+    git clone https://github.com/tpope/vim-dispatch.git
+} else {
+    Push-Location -Path vim-dispatch
+    git pull -p
+    Pop-Location
+}
 
 # CTAGS utility
+if (-not (Test-Path -Path vim-gutentags)) {
 git clone https://github.com/ludovicchabant/vim-gutentags.git
+} else {
+    Push-Location -Path vim-gutentags
+    git pull -p
+    Pop-Location
+}
 
 # Syntax highlighting
+if (-not (Test-Path -Path vim-bitbake)) {
 git clone https://github.com/kergoth/vim-bitbake.git
+} else {
+    Push-Location -Path vim-bitbake
+    git pull -p
+    Pop-Location
+}
 
 # Secure modelines
+if (-not (Test-Path -Path securemodelines)) {
 git clone https://github.com/ciaranm/securemodelines.git
+} else {
+    Push-Location -Path securemodelines
+    git pull -p
+    Pop-Location
+}
 
 Pop-Location
 
@@ -64,33 +111,3 @@ if (!($EnvUserPath.Contains($AppBinPath))) {
     [Environment]::SetEnvironmentVariable("Path", "$EnvUserPath;$AppBinPath", "User")
     $env:Path = "$env:Path;$AppBinPath"
 }
-
-# Set up Neovim context menu to point to this install
-New-Item -Path "HKCU:\Software\Classes\*\shell" -Force
-Push-Location -LiteralPath "HKCU:\Software\Classes\*\shell"
-New-Item -Name "Edit with Neovim" -Force
-New-Item -Path "Edit with Neovim" -Name command -Value "`"$AppBinPath\nvim-qt.exe`" `"%1`"" -Force
-New-ItemProperty -Path "Edit with Neovim" -Name Icon -Value "$AppBinPath\nvim-qt.exe,0" -Force
-Pop-Location
-New-Item -Path "HKCU:\Software\Classes\Directory\shell" -Force
-Push-Location -Path "HKCU:\Software\Classes\Directory\shell"
-New-Item -Name "Open Neovim Here" -Force
-New-Item -Path "Open Neovim Here" -Name command -Value "`"$AppBinPath\nvim-qt.exe`" `"%1`"" -Force
-New-ItemProperty -Path "Open Neovim Here" -Name Icon -Value "$AppBinPath\nvim-qt.exe,0" -Force
-Pop-Location
-New-Item -Path "HKCU:\Software\Classes\Directory\Background\shell" -Force
-Push-Location -Path "HKCU:\Software\Classes\Directory\Background\shell"
-New-Item -Name "Open Neovim Here" -Force
-New-Item -Path "Open Neovim Here" -Name command -Value "$AppBinPath\nvim-qt.exe" -Force
-New-ItemProperty -Path "Open Neovim Here" -Name Icon -Value "$AppBinPath\nvim-qt.exe,0" -Force
-Pop-Location
-
-# Set up ctags path
-New-Item -Path "$PrjPath\ctags" -ItemType Directory -Force
-
-# Open up a web browser to get the latest ctags release
-Start-Process "https://github.com/universal-ctags/ctags-win32/releases"
-
-Write-Host "Neovim setup complete.  Manual tasks:"
-Write-Host "  * Install the latest ctags release to $PrjPath\ctags"
-Write-Host "  * Set up file type associations with Neovim"

@@ -1,6 +1,4 @@
 # Copy relevant lines to ~/.bash_aliases
-export EDITOR=nvim
-
 alias :q='exit'
 
 alias nivm=nvim

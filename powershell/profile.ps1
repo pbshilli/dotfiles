@@ -1,3 +1,5 @@
+# Profile settings common to both Windows PowerShell 5.1 and PowerShell 7
+
 # Set up tab completion like bash
 Set-PSReadLineKeyHandler -key Tab -function Complete
 
@@ -12,6 +14,9 @@ Set-Alias -Name :q -Value Exit
 # Vim aliases
 Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi -Value nvim
+Set-Alias -Name nivm -Value nvim
+Function Invoke-Neovim-In-uv-Venv { uv run --with python-lsp-server nvim }
+Set-Alias -Name uvim -Value nvim
 
 # Make typos like "gi tst" to resolve to "git st"
 Function Git-Typo-Fixer {
