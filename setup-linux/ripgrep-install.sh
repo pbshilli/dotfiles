@@ -22,3 +22,5 @@ ln -s -f ~/Applications/ripgrep/rg ~/.local/bin/rg
 # Install man page if needed
 mkdir -p ~/.local/share/man/man1
 ln -s -f ~/Applications/ripgrep/doc/rg.1 ~/.local/share/man/man1/rg.1
+
+echo 'setup-TODO:ripgrep: Add `export RIPGREP_COFNIG_PATH=~/git/pbshilli-dotfiles/ripgrep/ripgrep.cfg` to .bashrc' | tee -a ~/setup-TODO.txt

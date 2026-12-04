@@ -25,3 +25,10 @@ if ($GitProfileInLocal -eq $null) {
     Add-Content -Path $PROFILE -Value ". $GitPath\$DotfilesLocalName\powershell\fzf.ps1"
     Add-Content -Path $PROFILE -Value ". $GitPath\$DotfilesLocalName\powershell\posh-git.ps1"
 }
+
+# Connect the Git dotfiles profiles to the local profile
+$RipgrepConfigPath = [Environment]::GetEnvironmentVariable("RIPGREP_CONFIG_PATH", "User")
+if ($RipgrepConfigPath -eq $null) {
+    [Environment]::SetEnvironmentVariable("RIPGREP_CONFIG_PATH", "$GitPath\$DotfilesLocalName\ripgrep\ripgrep.cfg", "User")
+    $env:RIPGREP_CONFIG_PATH = "$GitPath\$DotfilesLocalName\ripgrep\ripgrep.cfg"
+}
