@@ -19,6 +19,10 @@ popd
 mkdir -p ~/.local/bin
 ln -s -f ~/Applications/ripgrep/rg ~/.local/bin/rg
 
+# Install bash completion if needed
+mkdir -p ~/.local/share/bash-completion/completions
+ln -s -f ~/Applications/ripgrep/complete/rg.bash ~/.local/share/bash-completion/completions/rg.bash
+
 # Install man page if needed
 mkdir -p ~/.local/share/man/man1
 ln -s -f ~/Applications/ripgrep/doc/rg.1 ~/.local/share/man/man1/rg.1
