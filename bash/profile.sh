@@ -1,7 +1,8 @@
 # Copy to ~/.bashrc
 export VISUAL=/home/pbshilli/.local/bin/nvim
 
-# Set up fzf
+# Copy to ~/.bashrc AFTER the bash-completion section:
+# Set up fzf shell integration
 eval "$(fzf --bash)"
 
 # GNOME Keyring command line utilities
